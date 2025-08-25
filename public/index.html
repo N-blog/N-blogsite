@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N-blog ホームページ</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>N-blogacountのホームページ</h1>
+            <img id="icon" src="#" alt="N-blogacount アイコン">
+        </div>
+    </header>
+    <main>
+        <section>
+            <h2>最近のプロジェクト一覧</h2>
+            <div class="project-container" id="recent-projects"></div>
+        </section>
+        <section>
+            <h2>LIVE配信ステータス</h2>
+            <div id="live-status">Loading...</div>
+        </section>
+        <section>
+            <h2>スタジオ作品</h2>
+            <div id="studio-projects"></div>
+        </section>
+    </main>
+    <script>
+        // アイコンの取得
+        fetch('/api/AcountPrjTen')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('icon').src = data[0]?.image || '#';
+            });
+
+        // 最近のプロジェクト
+        fetch('/api/AcountPrjTen')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('recent-projects');
+                data.forEach(project => {
+                    const div = document.createElement('div');
+                    div.className = 'project-item';
+                    div.innerHTML = `<h3>${project.title} <a href="https://scratch.mit.edu/projects/${project.id}" target="_blank">VIEW</a></h3> 
+                    <p>${project.description || 'No description available'}</p>`;
+                    container.appendChild(div);
+                });
+            });
+
+        // LIVE配信ステータス
+        fetch('/api/livestasus')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('live-status').textContent = data.title || 'No live status available.';
+            });
+
+        // スタジオプロジェクト
+        const studios = ['50806231', '50805849', '50806240'];
+        const studio_names = ["ピン止め", "好き", "コンテスト"];
+        studios.forEach((studioId, index) => {
+            fetch(`/api/scstudio/${studioId}`)
+                .then(response => response.json())
+                .then(data => {
+                    const studioContainer = document.getElementById('studio-projects');
+                    const section = document.createElement('section');
+                    section.innerHTML = `<h3>スタジオ ${studio_names[index]}</h3>`;
+                    data.forEach(project => {
+                        const div = document.createElement('div');
+                        div.className = 'project-item';
+                        div.innerHTML = `<h4>${project.title} <a href="https://scratch.mit.edu/projects/${project.id}" target="_blank">VIEW</a> </h4>作者 @${project.username}`;
+                        section.appendChild(div);
+                    });
+                    studioContainer.appendChild(section);
+                });
+        });
+    </script>
+</body>
+</html>
